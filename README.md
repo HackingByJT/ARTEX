@@ -1,15 +1,30 @@
-# ARTEX — fork mejorado en español
+<div align="center">
+
+<img src="web/public/logo.svg" width="84" alt="Logo de ARTEX" />
+
+# ARTEX
 
 **Pruebas de penetración autónomas que guardan sus recibos.**
 
-Fork en español de [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX):
-seguridad ofensiva multiagente, autoalojada. Un planificador explora,
-los workers ejecutan herramientas reales y cada hallazgo queda atado a
-los activos y al tráfico HTTP que lo prueban.
+Seguridad ofensiva multiagente, autoalojada. Un planificador explora, los workers ejecutan
+herramientas reales y cada hallazgo queda atado a los activos y al tráfico HTTP que lo prueban.
 
-> La rama `main` sigue al proyecto original; las mejoras de este fork
-> viven en la rama **`project`**. La documentación original en inglés
-> está en el repositorio upstream.
+[![Licencia](https://img.shields.io/github/license/HackingByJT/ARTEX?color=6b34db&label=licencia)](LICENSE)
+[![CI](https://github.com/HackingByJT/ARTEX/actions/workflows/ci.yml/badge.svg?branch=project)](https://github.com/HackingByJT/ARTEX/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/HackingByJT/ARTEX?color=6b34db)](go.mod)
+[![Discord](https://img.shields.io/badge/Discord-comunidad%20original-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
+
+[Inicio rápido](#inicio-rápido) · [Qué añade este fork](#qué-añade-este-fork) · [Arsenal autorizado](docs/es/arsenal-autorizado.md) · [Claude y Codex](docs/es/claude-y-codex.md) · [Modo local](docs/es/modo-local.md) · [Seguridad](SECURITY.md)
+
+[![Únete al Discord](https://img.shields.io/badge/%C3%9ANETE%20AL-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
+
+</div>
+
+---
+
+Fork en español de [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX). La rama `main` sigue al
+proyecto original; las mejoras de este fork viven en la rama **`project`**. La documentación
+original en inglés está en el repositorio upstream. Solo los comandos y el código van en inglés.
 
 ## Qué añade este fork
 
