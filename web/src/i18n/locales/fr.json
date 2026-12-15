@@ -2943,5 +2943,10 @@
   "Last completed pass: {time}": "Dernier passage terminé : {time}",
   "Configure an available LLM profile to run Dreamer.": "Configurez un profil LLM disponible pour exécuter Dreamer.",
   "The last attempt did not complete. It will retry within the normal limits.": "La dernière tentative n’a pas abouti. Une nouvelle tentative respectera les limites habituelles.",
-  "View Dreamer candidates": "Voir les propositions de Dreamer"
+  "View Dreamer candidates": "Voir les propositions de Dreamer",
+  "Authorized scope contract (JSON)": "Authorized scope contract (JSON)",
+  "Scope contract is not valid JSON": "Scope contract is not valid JSON",
+  "Optional unless the server requires it. When present, its targets become the task scope allowlist and approvals cannot be auto-accepted.": "Optional unless the server requires it. When present, its targets become the task scope allowlist and approvals cannot be auto-accepted.",
+  "Stop all tasks": "Stop all tasks",
+  "Stopped {count} tasks": "Stopped {count} tasks"
 }

@@ -888,6 +888,7 @@ func (s *Server) apiRoutes() *apiMux {
 
 	s.handle(mux, "GET /api/tasks", perm.Authenticated, s.listTasks)
 	s.handle(mux, "POST /api/tasks", perm.Authenticated, s.createTask)
+	s.handle(mux, "POST /api/tasks/stop-all", perm.Authenticated, s.stopAllTasks) // parada global (Fase 2 del fork)
 	s.handle(mux, "GET /api/skill-gaps", perm.Authenticated, s.skillGaps)
 	s.handle(mux, "GET /api/task-categories", perm.Authenticated, s.pgListTaskCategories)
 	s.handle(mux, "POST /api/task-categories", perm.Authenticated, s.pgCreateTaskCategory)
@@ -2008,6 +2009,10 @@ type createTaskReq struct {
 	// Credentials: test accounts declared at creation (#3). An empty password means
 	// "agent generates": the agent registers that account and records it back.
 	Credentials []taskCredentialReq `json:"credentials,omitempty"`
+	// ScopeContract: contrato de alcance autorizado (Fase 2 del fork). Si viene, se valida,
+	// sus objetivos se registran como alcance del operador y se fuerza target_gate on / turbo off.
+	// Obligatorio cuando ARTEX_REQUIRE_SCOPE_CONTRACT=1.
+	ScopeContract *scopeContractReq `json:"scope_contract,omitempty"`
 }
 
 type taskCredentialReq struct {
@@ -2036,6 +2041,24 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 	if err := goalGateCheck(req.Goal); err != nil {
 		writeErr(w, 400, err.Error())
 		return
+	}
+	if scopeContractRequired() && req.ScopeContract == nil {
+		writeErr(w, 400, "contrato de alcance obligatorio: incluye scope_contract vigente para crear la tarea (ARTEX_REQUIRE_SCOPE_CONTRACT=1)")
+		return
+	}
+	if req.ScopeContract != nil {
+		if err := req.ScopeContract.validate(time.Now()); err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		if err := req.ScopeContract.checkMentionedHosts(req.Description + " " + req.Goal); err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		// Autorización dura: con contrato no hay atajos.
+		gateOn, turboOff := true, false
+		req.TargetGate = &gateOn
+		req.Turbo = &turboOff
 	}
 	if req.TimeoutSeconds < 0 {
 		req.TimeoutSeconds = 0
@@ -2117,6 +2140,12 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 				writeErr(w, 400, "invalid credential for "+c.Domain+": "+err.Error())
 				return
 			}
+		}
+	}
+	if req.ScopeContract != nil {
+		if err := s.applyScopeContract(t, req.ScopeContract, s.approver(r)); err != nil {
+			writeErr(w, 400, err.Error())
+			return
 		}
 	}
 	// Shared post-create flow (seed + seed intent + background goal decomposition + engine.Run), reusing the same launchTask as spawn_task.

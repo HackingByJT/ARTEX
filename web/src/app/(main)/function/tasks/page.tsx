@@ -910,6 +910,22 @@ export default function TasksPage() {
                   <BulkDeleteTasksDialog ids={[...selectedIds]} onDelete={deleteTasks} />
                 </>
               )}
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() =>
+                  void api
+                    .stopAllTasks()
+                    .then((r) => {
+                      toast.success(t("Stopped {count} tasks", { count: r.paused.length }));
+                      lastRef.current = "";
+                      load();
+                    })
+                    .catch((error) => toast.error((error as Error).message))
+                }
+              >
+                {t("Stop all tasks")}
+              </Button>
               <ConcurrencySettingsDialog />
               <CategoryManagementSheet
                 categories={categories}
@@ -3202,6 +3218,7 @@ function CreateTaskSheet({
     targetGateMode,
     turbo,
     credentials,
+    scopeContract,
   } = form;
   const { profiles, companies } = state.options;
   const { pending: creating } = state.requests.create;
@@ -3259,6 +3276,15 @@ function CreateTaskSheet({
       toast.error(t("Link up to {count} source tasks", { count: MAX_SOURCE_TASKS }));
       return;
     }
+    let parsedScopeContract: unknown;
+    if (scopeContract.trim()) {
+      try {
+        parsedScopeContract = JSON.parse(scopeContract);
+      } catch {
+        toast.error(t("Scope contract is not valid JSON"));
+        return;
+      }
+    }
     dispatch({ type: "request/started", key: "create" });
     try {
       const timeoutSec = Math.max(0, Math.floor(Number(timeoutMin) || 0)) * 60;
@@ -3283,6 +3309,7 @@ function CreateTaskSheet({
         interceptRules: interceptRules
           .map((r) => ({ ...r, pattern: r.pattern.trim() }))
           .filter((r) => r.pattern !== ""),
+        scopeContract: parsedScopeContract,
         credentials: credentials
           .map((c) => ({
             domain: c.domain.trim(),
@@ -3426,6 +3453,21 @@ function CreateTaskSheet({
                 value={goal}
                 onChange={(e) => dispatch({ type: "formFieldChanged", patch: { goal: e.target.value } })}
               />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="scope-contract">{t("Authorized scope contract (JSON)")}</Label>
+              <Textarea
+                id="scope-contract"
+                className="min-h-28 font-mono text-xs"
+                placeholder={'{"nombre":"Laboratorio","autorizado_por":"Propietario","vence":"2027-01-31T23:59:59Z","objetivos":["lab.ejemplo.local"]}'}
+                value={scopeContract}
+                onChange={(e) => dispatch({ type: "formFieldChanged", patch: { scopeContract: e.target.value } })}
+              />
+              <span className="text-muted-foreground text-xs">
+                {t(
+                  "Optional unless the server requires it. When present, its targets become the task scope allowlist and approvals cannot be auto-accepted.",
+                )}
+              </span>
             </div>
             <Field>
               <FieldLabel htmlFor="source-tasks">{t("Linked tasks")}</FieldLabel>

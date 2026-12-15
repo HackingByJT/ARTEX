@@ -65,6 +65,8 @@ export type CreateTaskForm = {
   turbo: boolean;
   /** Test accounts declared at creation (#3); an empty password = the agent registers that account and records it. */
   credentials: TaskCredentialInput[];
+  /** Contrato de alcance autorizado en JSON (Fase 2 del fork); vacío = sin contrato. */
+  scopeContract: string;
 };
 
 export type CreateTaskOptions = {
@@ -122,6 +124,7 @@ export const initialCreateTaskForm: CreateTaskForm = {
   targetGateMode: "auto",
   turbo: true,
   credentials: [],
+  scopeContract: "",
 };
 
 export const initialCreateTaskSheetState: CreateTaskSheetState = {

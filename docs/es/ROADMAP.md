@@ -27,12 +27,18 @@
       (`docs/es/instalacion-windows-wsl.md`) y diagnóstico de salud
       (`tools/doctor/doctor.sh`).
 
-## Fase 2 — Autorización dura
+## Fase 2 — Autorización dura (esta entrega)
 
-- [ ] El contrato de alcance se exige al crear la tarea; sin alcance
-      vigente la tarea no arranca.
-- [ ] Allowlist de salida (egress) generada desde el contrato.
-- [ ] Botón de parada global y registro de quién aprobó qué.
+- [x] Contrato de alcance al crear la tarea (`scope_contract`),
+      validado en el servidor; obligatorio con
+      `ARTEX_REQUIRE_SCOPE_CONTRACT=1`. Sin alcance vigente la tarea
+      no se crea, y hosts mencionados fuera de contrato la rechazan.
+- [x] Allowlist de salida (egress) generada desde el contrato: los
+      objetivos se registran como alcance del operador; target gate
+      forzado ON y turbo forzado OFF.
+- [x] Botón de parada global (`POST /api/tasks/stop-all`) y registro
+      de quién autorizó/aprobó en la actividad de la tarea.
+      Ver `docs/es/autorizacion-dura.md`.
 
 ## Fase 3 — Evidencia íntegra
 
