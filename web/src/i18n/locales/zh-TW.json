@@ -2948,5 +2948,7 @@
   "Scope contract is not valid JSON": "Scope contract is not valid JSON",
   "Optional unless the server requires it. When present, its targets become the task scope allowlist and approvals cannot be auto-accepted.": "Optional unless the server requires it. When present, its targets become the task scope allowlist and approvals cannot be auto-accepted.",
   "Stop all tasks": "Stop all tasks",
-  "Stopped {count} tasks": "Stopped {count} tasks"
+  "Stopped {count} tasks": "Stopped {count} tasks",
+  "Evidence pack": "Evidence pack",
+  "Evidence pack with hash chain and redacted secrets": "Evidence pack with hash chain and redacted secrets"
 }

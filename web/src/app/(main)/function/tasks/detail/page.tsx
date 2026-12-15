@@ -524,6 +524,14 @@ function TaskDetailInner() {
           <Button
             size="sm"
             variant="outline"
+            onClick={() => void api.downloadEvidencePack(task.id).catch((e) => toast.error((e as Error).message))}
+            title={t("Evidence pack with hash chain and redacted secrets")}
+          >
+            {t("Evidence pack")}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
             onClick={() => void extendTaskTimeout(900)}
             disabled={terminal}
             title={t("Extend task timeout by 15 minutes")}

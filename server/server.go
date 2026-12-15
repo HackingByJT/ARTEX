@@ -888,7 +888,9 @@ func (s *Server) apiRoutes() *apiMux {
 
 	s.handle(mux, "GET /api/tasks", perm.Authenticated, s.listTasks)
 	s.handle(mux, "POST /api/tasks", perm.Authenticated, s.createTask)
-	s.handle(mux, "POST /api/tasks/stop-all", perm.Authenticated, s.stopAllTasks) // parada global (Fase 2 del fork)
+	s.handle(mux, "POST /api/tasks/stop-all", perm.Authenticated, s.stopAllTasks)                 // parada global (Fase 2 del fork)
+	s.handle(mux, "GET /api/tasks/{id}/evidence-pack", perm.Authenticated, s.evidencePackHandler) // evidencia íntegra (Fase 3 del fork)
+	s.handle(mux, "POST /api/evidence/verify", perm.Authenticated, s.evidenceVerifyHandler)
 	s.handle(mux, "GET /api/skill-gaps", perm.Authenticated, s.skillGaps)
 	s.handle(mux, "GET /api/task-categories", perm.Authenticated, s.pgListTaskCategories)
 	s.handle(mux, "POST /api/task-categories", perm.Authenticated, s.pgCreateTaskCategory)

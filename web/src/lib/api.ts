@@ -411,6 +411,20 @@ export const api = {
       scope_contract: input.scopeContract, // undefined is dropped; when present the backend enforces it
     }),
   stopAllTasks: () => post<{ paused: string[]; skipped: { id: string; error: string }[] }>("/tasks/stop-all", {}),
+  // downloadEvidencePack descarga el paquete de evidencia íntegra (Fase 3 del fork).
+  downloadEvidencePack: async (id: string) => {
+    const r = await apiFetch(`/tasks/${encodeURIComponent(id)}/evidence-pack`);
+    if (!r.ok) throw new Error(t("Export failed: {error}", { error: r.status }));
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `evidencia-tarea-${id}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
   taskCategories: () => get<{ categories: TaskCategory[] }>("/task-categories").then((r) => arr(r.categories)),
   updateTask: (id: string, input: { name?: string; pinned?: boolean }) => patch<Task>(`/tasks/${id}`, input),
   setTaskTargetGate: (id: string, targetGate: boolean) => patch<Task>(`/tasks/${id}`, { target_gate: targetGate }),

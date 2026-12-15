@@ -40,10 +40,15 @@
       de quién autorizó/aprobó en la actividad de la tarea.
       Ver `docs/es/autorizacion-dura.md`.
 
-## Fase 3 — Evidencia íntegra
+## Fase 3 — Evidencia íntegra (esta entrega)
 
-- [ ] Cadena de hashes sobre la evidencia de cada hallazgo.
-- [ ] Paquete exportable de evidencia con redacción de secretos.
+- [x] Cadena de hashes SHA-256 sobre la actividad y los hallazgos de
+      cada tarea, con cabeza de cadena y hash de paquete.
+- [x] Paquete exportable de evidencia con redacción de secretos
+      (`GET /api/tasks/{id}/evidence-pack`, botón en el detalle),
+      verificación en servidor (`POST /api/evidence/verify`) y
+      verificador offline `tools/evidence/verify.py`.
+      Ver `docs/es/evidencia-integra.md`.
 
 ## Fase 4 — Calidad medible
 
