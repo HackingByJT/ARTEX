@@ -49,4 +49,7 @@ Variables: `ARTEX_URL` (ej. `http://127.0.0.1:8787`) y `ARTEX_TOKEN`.
 
 Con `ARTEX_REQUIRE_SCOPE_CONTRACT=1` (Fase 2), las tareas que lancen
 Claude Code o Codex también necesitan contrato de alcance vigente: la
-autorización dura aplica igual venga de donde venga la orden.
+autorización dura aplica igual venga de donde venga la orden. La
+herramienta MCP `artex_create_task` acepta el parámetro
+`scope_contract` (con `nombre`, `autorizado_por`, `vence` y
+`objetivos`) y lo pasa tal cual al servidor, que es quien lo valida.

@@ -196,13 +196,27 @@ func newMCPServer(client *apiClient) *mcpServer {
 			},
 			{
 				Name:        "artex_create_task",
-				Description: "Create a new ARTEX task with a target description, goal, and optional task_mode ('goal' or 'coverage') and coverage_profile ('web_api', 'auth_access', 'recon_surface').",
+				Description: "Create a new ARTEX task with a target description, goal, and optional task_mode ('goal' or 'coverage') and coverage_profile ('web_api', 'auth_access', 'recon_surface'). When the server requires a scope contract (ARTEX_REQUIRE_SCOPE_CONTRACT=1), pass scope_contract with nombre, autorizado_por, vence (RFC3339) and objetivos; the server validates it and rejects out-of-scope targets.",
 				InputSchema: obj(map[string]any{
 					"name":             str("optional display name for the task"),
 					"description":      str("target scope, context, and instructions"),
 					"goal":             str("primary security testing objective"),
 					"task_mode":        map[string]any{"type": "string", "enum": []string{"goal", "coverage"}, "description": "optional execution mode (default goal)"},
 					"coverage_profile": map[string]any{"type": "string", "enum": []string{"web_api", "auth_access", "recon_surface"}, "description": "optional coverage profile when task_mode is coverage"},
+					"scope_contract": map[string]any{
+						"type":        "object",
+						"description": "authorized scope contract, required when ARTEX_REQUIRE_SCOPE_CONTRACT=1; validated by the server",
+						"properties": map[string]any{
+							"nombre":                     str("contract name"),
+							"autorizado_por":             str("who authorized the testing"),
+							"vence":                      str("expiry, RFC3339 timestamp in the future"),
+							"objetivos":                  map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "authorized domains, *.domains, IPs or CIDRs"},
+							"rutas_permitidas":           map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "optional allowed path prefixes"},
+							"acciones_prohibidas":        map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "optional prohibited actions"},
+							"max_peticiones_por_segundo": map[string]any{"type": "number", "description": "optional rate limit"},
+						},
+						"required": []string{"nombre", "autorizado_por", "vence", "objetivos"},
+					},
 				}, "description", "goal"),
 				Annotations: wr,
 			},
@@ -284,11 +298,12 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 		return s.client.do(ctx, http.MethodGet, "/api/tasks/"+id, nil)
 	case "artex_create_task":
 		var a struct {
-			Name            string `json:"name"`
-			Description     string `json:"description"`
-			Goal            string `json:"goal"`
-			TaskMode        string `json:"task_mode"`
-			CoverageProfile string `json:"coverage_profile"`
+			Name            string          `json:"name"`
+			Description     string          `json:"description"`
+			Goal            string          `json:"goal"`
+			TaskMode        string          `json:"task_mode"`
+			CoverageProfile string          `json:"coverage_profile"`
+			ScopeContract   json.RawMessage `json:"scope_contract"`
 		}
 		if err := json.Unmarshal(rawArgs, &a); err != nil {
 			return "", fmt.Errorf("invalid arguments: %w", err)
@@ -306,6 +321,15 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 		}
 		if p := strings.TrimSpace(a.CoverageProfile); p != "" {
 			payload["coverage_profile"] = p
+		}
+		if len(bytes.TrimSpace(a.ScopeContract)) > 0 && string(bytes.TrimSpace(a.ScopeContract)) != "null" {
+			// Pass the contract through untouched; the server is the
+			// authority that validates fields, expiry and scope.
+			var contract map[string]any
+			if err := json.Unmarshal(a.ScopeContract, &contract); err != nil {
+				return "", fmt.Errorf("invalid scope_contract: must be a JSON object: %w", err)
+			}
+			payload["scope_contract"] = contract
 		}
 		return s.client.do(ctx, http.MethodPost, "/api/tasks", payload)
 	case "artex_list_findings":

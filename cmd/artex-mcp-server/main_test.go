@@ -164,3 +164,42 @@ func TestMCPStdioServeFullProtocolAndTools(t *testing.T) {
 		t.Fatalf("seen paths = %#v, want %#v", seenPaths, wantPaths)
 	}
 }
+
+func TestCreateTaskPassesScopeContract(t *testing.T) {
+	var body map[string]any
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("bad create body: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":"21","status":"queued"}`))
+	}))
+	defer ts.Close()
+
+	client, err := newAPIClient(ts.URL, "tok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := newMCPServer(client)
+	args := json.RawMessage(`{"description":"target https://lab.ejemplo.local/app","goal":"audit","scope_contract":{"nombre":"Lab local","autorizado_por":"Propietario","vence":"2099-12-31T23:59:59Z","objetivos":["lab.ejemplo.local"],"max_peticiones_por_segundo":5}}`)
+	if _, err := srv.callTool(context.Background(), "artex_create_task", args); err != nil {
+		t.Fatalf("create with scope_contract failed: %v", err)
+	}
+	contract, ok := body["scope_contract"].(map[string]any)
+	if !ok {
+		t.Fatalf("scope_contract not forwarded: %#v", body)
+	}
+	if contract["nombre"] != "Lab local" || contract["autorizado_por"] != "Propietario" {
+		t.Errorf("contract fields altered: %#v", contract)
+	}
+	objetivos, ok := contract["objetivos"].([]any)
+	if !ok || len(objetivos) != 1 || objetivos[0] != "lab.ejemplo.local" {
+		t.Errorf("objetivos altered: %#v", contract["objetivos"])
+	}
+
+	// A non-object contract is rejected before any HTTP call.
+	if _, err := srv.callTool(context.Background(), "artex_create_task",
+		json.RawMessage(`{"description":"x","goal":"y","scope_contract":"nope"}`)); err == nil {
+		t.Error("non-object scope_contract accepted, want error")
+	}
+}
