@@ -976,6 +976,8 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "POST /api/llm", perm.Authenticated, s.setLLM)
 	s.handle(mux, "POST /api/llm/test", perm.Authenticated, s.testLLM)
 	s.handle(mux, "POST /api/llm/policy", perm.Authenticated, s.previewLLMPolicy)
+	s.handle(mux, "GET /api/llm/local-presets", perm.Authenticated, s.localPresetsHandler) // modo gratis/local (Fase 5 del fork)
+	s.handle(mux, "POST /api/llm/cost-estimate", perm.Authenticated, s.costEstimateHandler)
 
 	// asset system
 	s.handle(mux, "GET /api/assets", perm.Authenticated, s.listAssets)

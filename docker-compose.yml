@@ -214,6 +214,19 @@ services:
     image: artex-egress-proxy:local
     profiles: ["build-only"]
 
+  # Fase 5 del fork: Ollama local opcional. Solo arranca con
+  # `docker compose --profile local up -d ollama`. Los presets de
+  # GET /api/llm/local-presets apuntan a 127.0.0.1:11434.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    logging: *default-logging
+    restart: unless-stopped
+
 networks:
   runner-net:
     internal: true
@@ -227,3 +240,4 @@ networks:
 
 volumes:
   pgdata:
+  ollama-models:

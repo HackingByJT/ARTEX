@@ -63,8 +63,16 @@
       nuevos, resueltos y persistentes.
       Ver `docs/es/calidad-medible.md`.
 
-## Fase 5 — Modo gratis/local
+## Fase 5 — Modo gratis/local (esta entrega)
 
-- [ ] Presets de Ollama y enrutamiento de modelos (planificador
-      fuerte, workers baratos).
-- [ ] Estimación de costo antes de ejecutar cada tarea.
+- [x] Presets de Ollama por hardware (`GET /api/llm/local-presets`)
+      y enrutamiento recomendado: planificador fuerte, workers
+      baratos. Servicio `ollama` opcional en docker-compose
+      (perfil `local`).
+- [x] Estimación de costo antes de ejecutar
+      (`POST /api/llm/cost-estimate`): local = 0, nube por precios
+      del perfil, supuesto de tokens declarado.
+      Ver `docs/es/modo-local.md`.
+
+Con la Fase 5 el roadmap inicial del fork queda completo. Siguientes
+mejoras se priorizan con el benchmark de la Fase 4 y el uso real.
