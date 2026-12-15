@@ -2950,5 +2950,7 @@
   "Stop all tasks": "Detener todas las tareas",
   "Stopped {count} tasks": "Se detuvieron {count} tareas",
   "Evidence pack": "Paquete de evidencia",
-  "Evidence pack with hash chain and redacted secrets": "Paquete de evidencia con cadena de hashes y secretos redactados"
+  "Evidence pack with hash chain and redacted secrets": "Paquete de evidencia con cadena de hashes y secretos redactados",
+  "Quality": "Calidad",
+  "Finding quality metrics: false positives, CWE/OWASP, duplicates": "Métricas de calidad de hallazgos: falsos positivos, CWE/OWASP, duplicados"
 }

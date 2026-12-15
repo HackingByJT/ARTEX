@@ -50,11 +50,18 @@
       verificador offline `tools/evidence/verify.py`.
       Ver `docs/es/evidencia-integra.md`.
 
-## Fase 4 — Calidad medible
+## Fase 4 — Calidad medible (esta entrega)
 
-- [ ] Benchmark reproducible contra laboratorios (Juice Shop, DVWA):
-      cobertura, falsos positivos, tiempo y costo por corrida.
-- [ ] Mapeo CWE/OWASP, fusión de duplicados y diff entre corridas.
+- [x] Benchmark reproducible contra laboratorios autorizados:
+      `tools/benchmark/score.py` + manifiesto de esperados, con
+      recall, precisión aproximada, faltantes y extras sobre el
+      paquete de evidencia de la corrida.
+- [x] Métricas por tarea (`GET /api/tasks/{id}/quality`, botón
+      Calidad): falsos positivos, verificados, con evidencia,
+      mapeo CWE/OWASP y grupos duplicados.
+- [x] Diff entre corridas (`GET /api/quality/compare?a=&b=`):
+      nuevos, resueltos y persistentes.
+      Ver `docs/es/calidad-medible.md`.
 
 ## Fase 5 — Modo gratis/local
 

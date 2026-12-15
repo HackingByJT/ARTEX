@@ -412,6 +412,20 @@ export const api = {
     }),
   stopAllTasks: () => post<{ paused: string[]; skipped: { id: string; error: string }[] }>("/tasks/stop-all", {}),
   // downloadEvidencePack descarga el paquete de evidencia íntegra (Fase 3 del fork).
+  // downloadQualityReport descarga las métricas de calidad de la tarea (Fase 4 del fork).
+  downloadQualityReport: async (id: string) => {
+    const r = await apiFetch(`/tasks/${encodeURIComponent(id)}/quality`);
+    if (!r.ok) throw new Error(t("Export failed: {error}", { error: r.status }));
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `calidad-tarea-${id}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
   downloadEvidencePack: async (id: string) => {
     const r = await apiFetch(`/tasks/${encodeURIComponent(id)}/evidence-pack`);
     if (!r.ok) throw new Error(t("Export failed: {error}", { error: r.status }));

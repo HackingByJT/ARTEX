@@ -2950,5 +2950,7 @@
   "Stop all tasks": "Stop all tasks",
   "Stopped {count} tasks": "Stopped {count} tasks",
   "Evidence pack": "Evidence pack",
-  "Evidence pack with hash chain and redacted secrets": "Evidence pack with hash chain and redacted secrets"
+  "Evidence pack with hash chain and redacted secrets": "Evidence pack with hash chain and redacted secrets",
+  "Quality": "Quality",
+  "Finding quality metrics: false positives, CWE/OWASP, duplicates": "Finding quality metrics: false positives, CWE/OWASP, duplicates"
 }

@@ -532,6 +532,14 @@ function TaskDetailInner() {
           <Button
             size="sm"
             variant="outline"
+            onClick={() => void api.downloadQualityReport(task.id).catch((e) => toast.error((e as Error).message))}
+            title={t("Finding quality metrics: false positives, CWE/OWASP, duplicates")}
+          >
+            {t("Quality")}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
             onClick={() => void extendTaskTimeout(900)}
             disabled={terminal}
             title={t("Extend task timeout by 15 minutes")}

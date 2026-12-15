@@ -1,0 +1,1 @@
+{"esperados":[{"clase":"sqli","patron":"login"},{"clase":"xss","patron":"buscador"},{"clase":"idor","patron":"perfil"},{"clase":"ssrf","patron":"url"}],"laboratorio":"laboratorio-local-ejemplo","nota":"Solo laboratorios propios o con autorización escrita. Ajusta clases y patrones a tu laboratorio."}
