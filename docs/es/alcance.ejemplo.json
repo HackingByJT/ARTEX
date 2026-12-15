@@ -1,0 +1,1 @@
+{"acciones_prohibidas":["dos","exfiltracion","destruccion-de-datos"],"autorizado_por":"Propietario del laboratorio","max_peticiones_por_segundo":5,"nombre":"Laboratorio local de ejemplo","objetivos":["lab.ejemplo.local","*.lab.ejemplo.local","127.0.0.1","192.168.56.0/24"],"rutas_permitidas":["/app","/api"],"vence":"2099-12-31T23:59:59Z"}
