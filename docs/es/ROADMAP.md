@@ -74,5 +74,14 @@
       del perfil, supuesto de tokens declarado.
       Ver `docs/es/modo-local.md`.
 
-Con la Fase 5 el roadmap inicial del fork queda completo. Siguientes
-mejoras se priorizan con el benchmark de la Fase 4 y el uso real.
+Con la Fase 5 el roadmap inicial del fork queda completo.
+
+## Fase 6 — Claude y Codex (esta entrega)
+
+- [x] Presets de nube Claude/Codex (`GET /api/llm/cloud-presets`)
+      con precios de referencia editables.
+- [x] Guía MCP para que Claude Code y Codex CLI operen ARTEX
+      (`docs/es/claude-y-codex.md` + ejemplos en `docs/es/ejemplos/`).
+
+Siguientes mejoras se priorizan con el benchmark de la Fase 4 y el
+uso real.

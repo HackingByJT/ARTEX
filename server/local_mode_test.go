@@ -38,3 +38,20 @@ func TestEstimateCost(t *testing.T) {
 		t.Fatalf("costo nube = %v, want 0.39", got["costo_estimado_eur"])
 	}
 }
+
+func TestCloudPresets(t *testing.T) {
+	presets := cloudPresets()
+	if len(presets) != 4 {
+		t.Fatalf("presets nube = %d", len(presets))
+	}
+	formatos := map[string]bool{}
+	for _, p := range presets {
+		formatos[p.Perfil["format"].(string)] = true
+		if p.Perfil["price_input_per_m"] == 0 {
+			t.Fatalf("preset %s sin precio de referencia", p.Nombre)
+		}
+	}
+	if !formatos["anthropic"] || !formatos["openai-responses"] {
+		t.Fatalf("faltan formatos: %v", formatos)
+	}
+}

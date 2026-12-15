@@ -153,3 +153,71 @@ func (s *Server) costEstimateHandler(w http.ResponseWriter, r *http.Request) {
 		"nota": "Perfiles Ollama/locales: costo 0. Perfiles de nube sin precios definidos se marcan precio_definido=false y su costo no es fiable.",
 	})
 }
+
+// Fase 6 del fork: presets de nube (Claude y Codex/OpenAI).
+//   GET /api/llm/cloud-presets
+// Payloads listos para crear el perfil; la clave la pone el operador.
+// Los precios son de referencia y editables: verificar antes de usar.
+
+type cloudPreset struct {
+	Nombre string         `json:"nombre"`
+	Rol    string         `json:"rol"`
+	Nota   string         `json:"nota"`
+	Perfil map[string]any `json:"perfil"`
+}
+
+func cloudPresets() []cloudPreset {
+	return []cloudPreset{
+		{
+			Nombre: "Claude planificador", Rol: "planificador",
+			Nota: "Formato anthropic nativo. Base sin /v1: ARTEX añade /v1/messages. Ajusta modelo y precios al catálogo vigente.",
+			Perfil: map[string]any{
+				"name": "Claude planificador", "format": "anthropic",
+				"base_url": "https://api.anthropic.com", "model": "claude-sonnet-4-5",
+				"context_window_k": 200, "reasoning_effort": "high",
+				"price_input_per_m": 3, "price_output_per_m": 15,
+				"price_cache_read_per_m": 0.3, "price_cache_write_per_m": 3.75,
+			},
+		},
+		{
+			Nombre: "Claude worker económico", Rol: "worker",
+			Nota: "Modelo rápido y barato para workers; sube a Sonnet si la calidad del benchmark lo pide.",
+			Perfil: map[string]any{
+				"name": "Claude worker", "format": "anthropic",
+				"base_url": "https://api.anthropic.com", "model": "claude-haiku-4-5",
+				"context_window_k":  200,
+				"price_input_per_m": 1, "price_output_per_m": 5,
+				"price_cache_read_per_m": 0.1, "price_cache_write_per_m": 1.25,
+			},
+		},
+		{
+			Nombre: "Codex worker", Rol: "worker",
+			Nota: "Formato openai-responses. Base con /v1. Elige el modelo Codex vigente en el catálogo de tu cuenta y ajusta precios.",
+			Perfil: map[string]any{
+				"name": "Codex worker", "format": "openai-responses",
+				"base_url": "https://api.openai.com/v1", "model": "gpt-5.1-codex",
+				"context_window_k": 400, "reasoning_effort": "medium",
+				"price_input_per_m": 1.25, "price_output_per_m": 10,
+				"price_cache_read_per_m": 0.125, "price_cache_write_per_m": 0,
+			},
+		},
+		{
+			Nombre: "OpenAI planificador", Rol: "planificador",
+			Nota: "Alternativa de planificador en OpenAI; mezcla válida con workers Claude u Ollama local.",
+			Perfil: map[string]any{
+				"name": "OpenAI planificador", "format": "openai-responses",
+				"base_url": "https://api.openai.com/v1", "model": "gpt-5.1",
+				"context_window_k": 400, "reasoning_effort": "high",
+				"price_input_per_m": 1.25, "price_output_per_m": 10,
+				"price_cache_read_per_m": 0.125, "price_cache_write_per_m": 0,
+			},
+		},
+	}
+}
+
+func (s *Server) cloudPresetsHandler(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, 200, map[string]any{
+		"presets": cloudPresets(),
+		"nota":    "Requieren clave de API de pago por uso (la suscripción Claude/ChatGPT no sirve como clave). Modelos y precios son de referencia editables: verifica el catálogo vigente de tu cuenta. Mezcla recomendada: planificador Claude u OpenAI, workers Codex/Claude económico, respaldo Ollama local gratis.",
+	})
+}

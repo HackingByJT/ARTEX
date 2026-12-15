@@ -978,6 +978,7 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "POST /api/llm/policy", perm.Authenticated, s.previewLLMPolicy)
 	s.handle(mux, "GET /api/llm/local-presets", perm.Authenticated, s.localPresetsHandler) // modo gratis/local (Fase 5 del fork)
 	s.handle(mux, "POST /api/llm/cost-estimate", perm.Authenticated, s.costEstimateHandler)
+	s.handle(mux, "GET /api/llm/cloud-presets", perm.Authenticated, s.cloudPresetsHandler) // presets Claude/Codex (Fase 6 del fork)
 
 	// asset system
 	s.handle(mux, "GET /api/assets", perm.Authenticated, s.listAssets)

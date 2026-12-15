@@ -1,0 +1,7 @@
+# Añadir a ~/.codex/config.toml
+[mcp_servers.artex]
+command = "/ruta/a/artex-mcp-server"
+
+[mcp_servers.artex.env]
+ARTEX_URL = "http://127.0.0.1:8787"
+ARTEX_TOKEN = "<token de ARTEX>"
