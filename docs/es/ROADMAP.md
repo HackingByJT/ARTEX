@@ -83,5 +83,16 @@ Con la Fase 5 el roadmap inicial del fork queda completo.
 - [x] Guía MCP para que Claude Code y Codex CLI operen ARTEX
       (`docs/es/claude-y-codex.md` + ejemplos en `docs/es/ejemplos/`).
 
+## Fase 7 — Arsenal autorizado (esta entrega)
+
+- [x] Módulos de verificación con contrato obligatorio
+      (`tools/arsenal/checks.py`): cabeceras, CORS, exposiciones,
+      GraphQL, JWT. Fuera de alcance no se envía ni una petición.
+- [x] Plantillas nuclei propias y priorización KEV/EPSS
+      (`tools/arsenal/`).
+- [x] Manifiestos de benchmark DVWA / Juice Shop / WebGoat
+      (`tools/benchmark/laboratorios/`).
+      Ver `docs/es/arsenal-autorizado.md`.
+
 Siguientes mejoras se priorizan con el benchmark de la Fase 4 y el
 uso real.

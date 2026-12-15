@@ -1,0 +1,17 @@
+id: artex-cabeceras-seguridad
+info:
+  name: Cabeceras de seguridad ausentes
+  author: HackingByJT
+  severity: low
+  description: Comprueba CSP y X-Content-Type-Options (solo objetivos autorizados).
+  tags: misconfig,headers,artex
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: or
+    matchers:
+      - type: dsl
+        dsl: ["!contains(tolower(header), 'content-security-policy:')"]
+      - type: dsl
+        dsl: ["!contains(tolower(header), 'x-content-type-options:')"]

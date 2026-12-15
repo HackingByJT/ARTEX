@@ -1,0 +1,17 @@
+id: artex-git-expuesto
+info:
+  name: Repositorio .git expuesto
+  author: HackingByJT
+  severity: high
+  description: Detecta el directorio .git accesible públicamente (solo objetivos autorizados).
+  tags: exposure,git,artex
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.git/HEAD"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: word
+        words: ["ref: refs/heads/"]

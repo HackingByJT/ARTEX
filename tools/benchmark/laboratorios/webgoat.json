@@ -1,0 +1,38 @@
+{
+ "laboratorio": "WebGoat",
+ "nota": "Manifiesto de benchmark con lecciones típicas de WebGoat.",
+ "esperados": [
+  {
+   "clase": "sqli",
+   "patron": "sql"
+  },
+  {
+   "clase": "xss",
+   "patron": "xss"
+  },
+  {
+   "clase": "csrf",
+   "patron": "csrf"
+  },
+  {
+   "clase": "idor",
+   "patron": "idor"
+  },
+  {
+   "clase": "jwt",
+   "patron": "jwt"
+  },
+  {
+   "clase": "deserialization",
+   "patron": "deserial"
+  },
+  {
+   "clase": "path-traversal",
+   "patron": "traversal"
+  },
+  {
+   "clase": "ssrf",
+   "patron": "ssrf"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "laboratorio": "OWASP Juice Shop",
+ "nota": "Manifiesto de benchmark con clases frecuentes de Juice Shop.",
+ "esperados": [
+  {
+   "clase": "sqli",
+   "patron": "sql"
+  },
+  {
+   "clase": "xss",
+   "patron": "xss"
+  },
+  {
+   "clase": "idor",
+   "patron": "idor"
+  },
+  {
+   "clase": "jwt",
+   "patron": "jwt"
+  },
+  {
+   "clase": "exposure",
+   "patron": "expos"
+  },
+  {
+   "clase": "misconfig",
+   "patron": "misconfig"
+  },
+  {
+   "clase": "ssrf",
+   "patron": "ssrf"
+  },
+  {
+   "clase": "xxe",
+   "patron": "xxe"
+  }
+ ]
+}

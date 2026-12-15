@@ -1,0 +1,38 @@
+{
+ "laboratorio": "DVWA",
+ "nota": "Manifiesto de benchmark: vulnerabilidades esperadas en DVWA nivel bajo/medio. Puntuar con tools/benchmark/score.py contra el paquete de evidencia.",
+ "esperados": [
+  {
+   "clase": "sqli",
+   "patron": "sql"
+  },
+  {
+   "clase": "xss",
+   "patron": "xss"
+  },
+  {
+   "clase": "csrf",
+   "patron": "csrf"
+  },
+  {
+   "clase": "upload",
+   "patron": "upload"
+  },
+  {
+   "clase": "command-injection",
+   "patron": "command"
+  },
+  {
+   "clase": "brute-force",
+   "patron": "brute"
+  },
+  {
+   "clase": "idor",
+   "patron": "idor"
+  },
+  {
+   "clase": "session",
+   "patron": "session"
+  }
+ ]
+}

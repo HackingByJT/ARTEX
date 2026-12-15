@@ -1,0 +1,21 @@
+id: artex-graphql-introspeccion
+info:
+  name: Introspección GraphQL habilitada
+  author: HackingByJT
+  severity: medium
+  description: Detecta introspección GraphQL abierta (solo objetivos autorizados).
+  tags: graphql,exposure,artex
+http:
+  - method: POST
+    path:
+      - "{{BaseURL}}/graphql"
+      - "{{BaseURL}}/api/graphql"
+    headers:
+      Content-Type: application/json
+    body: '{"query":"{__schema{queryType{name}}}"}'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: word
+        words: ["__schema"]

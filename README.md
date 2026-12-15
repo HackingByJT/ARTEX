@@ -31,7 +31,10 @@ los activos y al tráfico HTTP que lo prueban.
 5. **Modo gratis/local** — presets de Ollama por hardware, ruteo
    planificador/workers y estimación de costo antes de correr.
    Ver `docs/es/modo-local.md`.
-6. **Claude y Codex** — presets de nube (Claude, Codex, OpenAI) y
+6. **Arsenal autorizado** — módulos de verificación con contrato
+   obligatorio, plantillas nuclei propias, priorización KEV/EPSS y
+   laboratorios medibles. Ver `docs/es/arsenal-autorizado.md`.
+7. **Claude y Codex** — presets de nube (Claude, Codex, OpenAI) y
    conexión MCP para que Claude Code y Codex CLI operen ARTEX, con
    contrato de alcance incluido. Ver `docs/es/claude-y-codex.md`.
 

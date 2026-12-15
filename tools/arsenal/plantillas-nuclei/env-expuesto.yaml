@@ -1,0 +1,17 @@
+id: artex-env-expuesto
+info:
+  name: Archivo .env expuesto
+  author: HackingByJT
+  severity: high
+  description: Detecta un archivo .env accesible públicamente (solo objetivos autorizados).
+  tags: exposure,config,artex
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        regex: ["(?m)^(APP_KEY|DB_PASSWORD|DATABASE_URL)="]
