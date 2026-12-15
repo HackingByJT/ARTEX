@@ -17,11 +17,15 @@
       allowlist de dominios/IP/CIDR/rutas, acciones prohibidas) con
       pruebas unitarias.
 
-## Fase 1 — Español nativo
+## Fase 1 — Español nativo (esta entrega)
 
-- [ ] Interfaz web en español (i18n, es-DO neutro latinoamericano).
-- [ ] Reportes y prompts del planificador/workers en español.
-- [ ] Guía de instalación para Windows/WSL y diagnóstico de salud.
+- [x] Interfaz web en español: locale `es` completo (2,945 claves),
+      idioma por defecto del fork, formato `es-DO`.
+- [x] Reportes y prompts en español: `docs/es/plantilla-reporte.md`
+      y `docs/es/prompts.md`.
+- [x] Guía de instalación para Windows/WSL
+      (`docs/es/instalacion-windows-wsl.md`) y diagnóstico de salud
+      (`tools/doctor/doctor.sh`).
 
 ## Fase 2 — Autorización dura
 

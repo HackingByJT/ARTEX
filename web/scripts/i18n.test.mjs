@@ -64,10 +64,10 @@ function load({ saved = null, languages = ["en-US"], language = "en-US", blocked
   return { api: context.exports, document: context.document, writes, reloads: () => reloads };
 }
 
-test("static export remains English and unknown keys fall back safely", () => {
+test("static export defaults to Spanish and unknown keys fall back safely", () => {
   const { api } = load({ server: true });
-  assert.equal(api.locale, "en");
-  assert.equal(api.intlLocale, "en-US");
+  assert.equal(api.locale, "es");
+  assert.equal(api.intlLocale, "es-DO");
   assert.equal(api.t("Unknown {value}", { value: 3 }), "Unknown 3");
 });
 
@@ -92,8 +92,8 @@ test("Chinese browser tags, fallback languages, invalid preferences and blocked 
   assert.equal(load({ saved: "invalid", languages: ["de-DE", "zh-CN"] }).api.locale, "zh-CN");
   assert.equal(load({ blocked: true, languages: ["zh-CN"] }).api.locale, "zh-CN");
   assert.equal(load({ languages: null, language: "zh-CN" }).api.locale, "zh-CN");
-  assert.equal(load({ languages: [], language: "zh-CN" }).api.locale, "en");
-  assert.equal(load({ languages: ["de-DE"] }).api.locale, "en");
+  assert.equal(load({ languages: [], language: "zh-CN" }).api.locale, "es");
+  assert.equal(load({ languages: ["de-DE"] }).api.locale, "es");
 });
 
 test("Traditional Chinese browser tags use the Taiwan dictionary", () => {
@@ -129,7 +129,7 @@ test("Portuguese browser tags, fallback languages and blocked storage", () => {
   assert.equal(load({ saved: "invalid", languages: ["de-DE", "pt-BR"] }).api.locale, "pt-BR");
   assert.equal(load({ blocked: true, languages: ["pt-BR"] }).api.locale, "pt-BR");
   assert.equal(load({ languages: null, language: "pt-BR" }).api.locale, "pt-BR");
-  assert.equal(load({ languages: [], language: "pt-BR" }).api.locale, "en");
+  assert.equal(load({ languages: [], language: "pt-BR" }).api.locale, "es");
 });
 
 test("saved French preference wins and sets the document and Intl locale", () => {
@@ -151,7 +151,7 @@ test("French browser tags, fallback languages and blocked storage", () => {
   assert.equal(load({ saved: "invalid", languages: ["de-DE", "fr-FR"] }).api.locale, "fr");
   assert.equal(load({ blocked: true, languages: ["fr-FR"] }).api.locale, "fr");
   assert.equal(load({ languages: null, language: "fr-FR" }).api.locale, "fr");
-  assert.equal(load({ languages: [], language: "fr-FR" }).api.locale, "en");
+  assert.equal(load({ languages: [], language: "fr-FR" }).api.locale, "es");
 });
 
 test("existing English and Turkish preferences and formatting are preserved", () => {
@@ -196,4 +196,15 @@ test("switching to French persists the locale and reloads once", () => {
   state.api.setLocale("fr");
   assert.deepEqual(state.writes, [["artex.locale", "fr"]]);
   assert.equal(state.reloads(), 1);
+});
+
+test("saved Spanish preference wins and Spanish browser tags resolve to es", () => {
+  const { api, document } = load({ saved: "es", languages: ["en-US"] });
+  assert.equal(api.locale, "es");
+  assert.equal(api.intlLocale, "es-DO");
+  assert.equal(document.documentElement.lang, "es");
+  assert.equal(api.t("Language"), "Idioma");
+  for (const tag of ["es", "es-DO", "es-MX", "ES-es"]) {
+    assert.equal(load({ languages: [tag] }).api.locale, "es");
+  }
 });

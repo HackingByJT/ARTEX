@@ -7,7 +7,7 @@ components, module constants, toasts and non-React helpers; missing keys fall ba
 to English. Keep keys, `{name}` placeholders, HTML formatting tags, Go template
 actions and literal command/API examples intact when adding translations.
 
-The registered locales are English (`en`), Turkish (`tr`), French (`fr`), Brazilian
+The registered locales are Spanish (`es`, this fork's default, Latin American wording with `es-DO` formatting), English (`en`), Turkish (`tr`), French (`fr`), Brazilian
 Portuguese (`pt-BR`), Simplified Chinese (`zh-CN`), Traditional Chinese (Taiwan,
 `zh-TW`) and Vietnamese (`vi`). The Preferences language control renders
 `LOCALES` directly. A saved
@@ -15,7 +15,7 @@ Portuguese (`pt-BR`), Simplified Chinese (`zh-CN`), Traditional Chinese (Taiwan,
 otherwise an exact language tag, then its base language, is matched. Chinese tags
 with the Traditional script or the Taiwan, Hong Kong or Macao locale use
 `zh-TW`; the other Chinese tags use `zh-CN`. Static export
-and unsupported languages retain the English default. Switching language saves
+and unsupported languages retain the Spanish default in this fork. Switching language saves
 the preference and reloads the page, following the existing module-level design.
 
 To add a locale, add `locales/<code>.json` and register it in `Locale`, `LOCALES`,
@@ -33,6 +33,6 @@ additional translations for current functionality and normalized UI terminology.
 This only localizes interface text; backend data, user content, model responses,
 protocol identifiers and tool output are not rewritten.
 
-The Vietnamese dictionary was translated from the English source keys by a
+The Spanish dictionary was translated from the English source keys for this fork, with Latin American terminology. The Vietnamese dictionary was translated from the English source keys by a
 native Vietnamese speaker, with terminology normalized to the terms Vietnamese
 security practitioners use. It has the same interface-only scope.
