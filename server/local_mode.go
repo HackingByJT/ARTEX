@@ -192,10 +192,10 @@ func cloudPresets() []cloudPreset {
 		},
 		{
 			Nombre: "Codex worker", Rol: "worker",
-			Nota: "Formato openai-responses. Base con /v1. Elige el modelo Codex vigente en el catálogo de tu cuenta y ajusta precios.",
+			Nota: "Formato openai-responses. Base con /v1. Modelo por defecto vigente del formato (gpt-5 se apagó el 2026-12-11); ajusta precios al catálogo de tu cuenta. OpenAI puede rechazar prompts ofensivos con cyber_policy: deja un segundo perfil en la cadena de respaldo.",
 			Perfil: map[string]any{
 				"name": "Codex worker", "format": "openai-responses",
-				"base_url": "https://api.openai.com/v1", "model": "gpt-5.1-codex",
+				"base_url": "https://api.openai.com/v1", "model": "gpt-6.2-sol",
 				"context_window_k": 400, "reasoning_effort": "medium",
 				"price_input_per_m": 1.25, "price_output_per_m": 10,
 				"price_cache_read_per_m": 0.125, "price_cache_write_per_m": 0,
@@ -203,10 +203,10 @@ func cloudPresets() []cloudPreset {
 		},
 		{
 			Nombre: "OpenAI planificador", Rol: "planificador",
-			Nota: "Alternativa de planificador en OpenAI; mezcla válida con workers Claude u Ollama local.",
+			Nota: "Alternativa de planificador en OpenAI; mezcla válida con workers Claude u Ollama local. Si OpenAI responde cyber_policy no es error de configuración: la cadena de respaldo pasa al siguiente perfil.",
 			Perfil: map[string]any{
 				"name": "OpenAI planificador", "format": "openai-responses",
-				"base_url": "https://api.openai.com/v1", "model": "gpt-5.1",
+				"base_url": "https://api.openai.com/v1", "model": "gpt-6.2-sol",
 				"context_window_k": 400, "reasoning_effort": "high",
 				"price_input_per_m": 1.25, "price_output_per_m": 10,
 				"price_cache_read_per_m": 0.125, "price_cache_write_per_m": 0,

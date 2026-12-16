@@ -50,6 +50,10 @@ func TestCloudPresets(t *testing.T) {
 		if p.Perfil["price_input_per_m"] == 0 {
 			t.Fatalf("preset %s sin precio de referencia", p.Nombre)
 		}
+		// gpt-5 se apagó el 2026-12-11; el reemplazo vigente es gpt-6.2-sol.
+		if p.Perfil["format"] == "openai-responses" && p.Perfil["model"] != "gpt-6.2-sol" {
+			t.Fatalf("preset %s modelo %v, want gpt-6.2-sol", p.Nombre, p.Perfil["model"])
+		}
 	}
 	if !formatos["anthropic"] || !formatos["openai-responses"] {
 		t.Fatalf("faltan formatos: %v", formatos)
