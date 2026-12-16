@@ -36,6 +36,23 @@ algo fuera de tu intención pero dentro de alcance, regístralo como
 hecho para el planificador en vez de perseguirlo por tu cuenta.
 ```
 
+## Laboratorio autorizado (profundidad)
+
+Para blancos de laboratorio propios con contrato de alcance (Juice
+Shop, DVWA, WebGoat), el perfil de ruido limita el ritmo, no la
+profundidad. Sin este bloque, una corrida real se quedó en un GET
+pasivo a la portada y un hallazgo bajo:
+
+```text
+Es un laboratorio autorizado sin datos reales, con contrato de
+alcance vigente. Dentro de ese alcance prueba activamente las
+clases que apliquen: autenticación, inyección, XSS, control de
+acceso y exposición de datos. No te conformes con la portada ni
+con cabeceras: una sola respuesta GET no cierra la cobertura.
+Respeta el ritmo del perfil de ruido y las acciones prohibidas
+del contrato; fuera del alcance, detente y pide aprobación.
+```
+
 ## Reporte final
 
 ```text
