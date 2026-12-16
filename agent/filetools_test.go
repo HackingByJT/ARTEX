@@ -307,6 +307,66 @@ func TestConfinedFileToolsRunDirRelativeSymlinkInside(t *testing.T) {
 	f.secretUnchanged(t)
 }
 
+// A deployment may reach the data directory through a symlink (an alias for
+// the bind mount). Writing inside the run directory must work whether the
+// working directory is named by the alias or by its resolved path, and
+// absolute paths in either form are accepted. Regression test: the first
+// lab run could not save informe.md because the editor rejected the working
+// directory over a symlink in its path.
+func TestConfinedFileToolsSymlinkedDataDirPath(t *testing.T) {
+	f := newConfinedFixture(t)
+	linkBase := filepath.Join(filepath.Dir(f.base), "data-alias")
+	if err := os.Symlink(f.base, linkBase); err != nil {
+		t.Fatal(err)
+	}
+	tools := map[string]actool.CoreTool{}
+	for _, tl := range defaultTools(linkBase) {
+		tools[tl.Name()] = tl
+	}
+	f.tools = tools
+	for _, dir := range []string{filepath.Join(linkBase, "sessions", "s1"), f.work} {
+		f.tc = &actool.ToolContext{WorkingDir: dir}
+		res := f.call(t, "Write", map[string]any{"file_path": "informe.md", "content": "# Informe\n"})
+		if res.IsError || !strings.Contains(res.Flatten(), "informe.md") {
+			t.Fatalf("working dir %s: Write informe.md = %q (error %v)", dir, res.Flatten(), res.IsError)
+		}
+		for _, p := range []string{
+			filepath.Join(linkBase, "sessions", "s1", "informe.md"),
+			filepath.Join(f.work, "informe.md"),
+		} {
+			res := f.call(t, "Read", map[string]any{"file_path": p})
+			if res.IsError || !strings.Contains(res.Flatten(), "Informe") {
+				t.Errorf("working dir %s: Read %s = %q (error %v)", dir, p, res.Flatten(), res.IsError)
+			}
+		}
+	}
+	if b, err := os.ReadFile(filepath.Join(f.work, "informe.md")); err != nil || string(b) != "# Informe\n" {
+		t.Fatalf("informe.md on disk = %q %v", b, err)
+	}
+	f.secretUnchanged(t)
+}
+
+// Traversal and a symlink inside the run directory pointing out of it stay
+// refused for writes, even though a symlinked data-directory path is fine.
+func TestConfinedFileToolsRefuseTraversalAndInternalSymlinkWrite(t *testing.T) {
+	f := newConfinedFixture(t)
+	for _, p := range []string{
+		filepath.Join("..", "escape.txt"),
+		filepath.Join("..", "..", "keys", "new.txt"),
+		filepath.Join("lndir", "new.txt"), // symlink inside, pointing out
+		"lnabs",                            // symlink to the key file itself
+	} {
+		res := f.call(t, "Write", map[string]any{"file_path": p, "content": "pwned"})
+		if !res.IsError {
+			t.Errorf("Write %s was not refused: %s", p, res.Flatten())
+		}
+	}
+	if _, err := os.Stat(filepath.Join(f.base, "sessions", "escape.txt")); err == nil {
+		t.Error("traversal created a file outside the run directory")
+	}
+	f.secretUnchanged(t)
+}
+
 // Missing or misplaced working directories fail closed.
 func TestConfinedFileToolsNeedWorkDirUnderBase(t *testing.T) {
 	f := newConfinedFixture(t)

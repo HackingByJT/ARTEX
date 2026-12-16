@@ -104,6 +104,11 @@ func (t *confinedFileTool) Call(_ context.Context, in json.RawMessage, tc *actoo
 type workRoot struct {
 	*os.Root
 	dir string
+	// realDir is dir with every symlink resolved. Absolute paths the model
+	// supplies are accepted in either form: a deployment may reach the data
+	// directory through a symlink (a bind mount alias, /app -> /srv/artex),
+	// and the model may name the working directory by either path.
+	realDir string
 	// captured is set by capture: the result text still has to go through
 	// actool.Capture once the call has left the file tool identity.
 	captured bool
@@ -138,20 +143,49 @@ func openWorkRoot(base, dir string) (*workRoot, error) {
 	if err != nil {
 		return nil, err
 	}
-	rel, err := filepath.Rel(absBase, absDir)
-	if err != nil || rel == "." || !filepath.IsLocal(rel) {
-		return nil, errors.New("the working directory is not inside the data directory")
-	}
 	realBase, err := filepath.EvalSymlinks(absBase)
 	if err != nil {
 		return nil, fmt.Errorf("data directory: %w", err)
 	}
-	// A relative symlink inside the data directory passes os.Root (it stays in the
-	// root), so the path is also required to be free of symlinks: the agent's shell
-	// can replace a run directory with a link to another run's tree or to a
-	// root-only file such as the MITM CA key.
+	// Resolve base and dir consistently. The data directory itself may be
+	// reached through a symlink (a deployment alias), and dir may be named
+	// by the lexical or the resolved path; both forms must work. What stays
+	// refused is a symlink BELOW the data directory: the agent's shell can
+	// replace a run directory with a link to another run's tree or to a
+	// root-only file such as the MITM CA key, and a relative link inside the
+	// data directory would pass os.Root (it stays in the root).
+	rel, err := filepath.Rel(absBase, absDir)
+	if err != nil || rel == "." || !filepath.IsLocal(rel) {
+		// dir named by its resolved path while base is the alias, or the
+		// other way round: compare resolved against resolved.
+		realDir, rerr := filepath.EvalSymlinks(absDir)
+		if rerr != nil {
+			return nil, fmt.Errorf("working directory: %w", rerr)
+		}
+		rel, err = filepath.Rel(realBase, realDir)
+		if err != nil || rel == "." || !filepath.IsLocal(rel) {
+			return nil, errors.New("the working directory is not inside the data directory")
+		}
+		// Every component below the resolved base must be a real directory,
+		// never a symlink, in this form too.
+		cur := realBase
+		for c := range strings.SplitSeq(rel, string(filepath.Separator)) {
+			cur = filepath.Join(cur, c)
+			fi, lerr := os.Lstat(cur)
+			if lerr != nil {
+				return nil, fmt.Errorf("working directory: %w", lerr)
+			}
+			if fi.Mode()&os.ModeSymlink != 0 || !fi.IsDir() {
+				return nil, errors.New("the working directory path contains a symlink")
+			}
+		}
+	}
 	want := filepath.Join(realBase, rel)
-	if got, err := filepath.EvalSymlinks(want); err != nil || got != want {
+	got, err := filepath.EvalSymlinks(want)
+	if err != nil {
+		return nil, fmt.Errorf("working directory: %w", err)
+	}
+	if got != want {
 		return nil, errors.New("the working directory path contains a symlink")
 	}
 	r, err := os.OpenRoot(realBase)
@@ -166,7 +200,7 @@ func openWorkRoot(base, dir string) (*workRoot, error) {
 		}
 		r = next
 	}
-	return &workRoot{Root: r, dir: absDir}, nil
+	return &workRoot{Root: r, dir: absDir, realDir: want}, nil
 }
 
 // rel maps a model-supplied path to a path relative to the root. Empty means the
@@ -180,9 +214,17 @@ func (w *workRoot) rel(p string) (string, error) {
 		return ".", nil
 	}
 	if filepath.IsAbs(p) {
+		// Accept the working directory named by its lexical path or by its
+		// symlink-resolved path; anything else absolute is outside.
 		r, err := filepath.Rel(w.dir, filepath.Clean(p))
-		if err != nil {
-			return "", errOutsideWorkDir
+		if err != nil || !filepath.IsLocal(r) {
+			if w.realDir == "" || w.realDir == w.dir {
+				return "", errOutsideWorkDir
+			}
+			r, err = filepath.Rel(w.realDir, filepath.Clean(p))
+			if err != nil || !filepath.IsLocal(r) {
+				return "", errOutsideWorkDir
+			}
 		}
 		p = r
 	}
